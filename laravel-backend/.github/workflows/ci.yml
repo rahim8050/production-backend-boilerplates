@@ -1,0 +1,36 @@
+name: Laravel CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  laravel-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: mbstring, mysql, xml, bcmath
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-progress --no-suggest --prefer-dist --optimize-autoloader
+
+      - name: Run Pint (PHP code style check)
+        run: vendor/bin/pint --test
+
+      - name: Run PHPStan (Static analysis)
+        run: vendor/bin/phpstan analyse --level=max app
+
+      - name: Run Larastan (Laravel static analysis)
+        run: vendor/bin/phpstan analyse --configuration=phpstan.neon --level=max app
+
+      - name: Run PHPUnit tests
+        run: vendor/bin/phpunit --stop-on-failure --testdox
