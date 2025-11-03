@@ -1,0 +1,51 @@
+version: "3.8"
+
+services:
+  django:
+    build: ./django-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./django-backend/.env.example
+    volumes:
+      - ./django-backend:/app
+    depends_on:
+      - db-django
+
+  db-django:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: dbname
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  laravel:
+    build: ./laravel-backend
+    ports:
+      - "9000:9000"
+    env_file:
+      - ./laravel-backend/.env.example
+    volumes:
+      - ./laravel-backend:/var/www/html
+    depends_on:
+      - db-laravel
+
+  db-laravel:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: your_database
+      MYSQL_USER: your_username
+      MYSQL_PASSWORD: your_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysqldata:/var/lib/mysql
+
+volumes:
+  pgdata:
+  mysqldata:
